@@ -1,0 +1,38 @@
+{
+  "name": "pfm4-foundry-mcp-server",
+  "version": "1.0.0",
+  "description": "Servidor MCP (Model Context Protocol) sobre stdio para operar herramientas de Foundry (forge y cast) del PFM 4: Certificacion Academica Digital en Blockchain.",
+  "type": "module",
+  "main": "dist/index.js",
+  "bin": {
+    "pfm4-foundry-mcp": "dist/index.js"
+  },
+  "scripts": {
+    "build": "tsc",
+    "start": "node dist/index.js",
+    "typecheck": "tsc --noEmit",
+    "clean": "rm -rf dist"
+  },
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "foundry",
+    "forge",
+    "cast",
+    "anvil",
+    "ethereum",
+    "web3"
+  ],
+  "license": "MIT",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.12.1",
+    "zod": "^3.24.2"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "typescript": "^5.7.3"
+  }
+}
