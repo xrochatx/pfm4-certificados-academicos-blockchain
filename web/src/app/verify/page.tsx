@@ -36,10 +36,14 @@ import {
   type StatusKind,
 } from "@/components/ui";
 import { IssuerBadge } from "@/components/IssuerBadge";
+import { saveCertificateJsonToStorage } from "@/lib/certificateStorage";
 
 function VerifyContent() {
   const searchParams = useSearchParams();
-  const initialQuery = searchParams.get("q") ?? "";
+  const hashParam = searchParams.get("hash")?.trim() ?? "";
+  const idParam = searchParams.get("id")?.trim() ?? "";
+  const qParam = searchParams.get("q")?.trim() ?? "";
+  const initialQuery = hashParam || qParam || idParam;
 
   const { activeNetwork, isConnected, signer, service } = useWallet();
 
@@ -71,16 +75,21 @@ function VerifyContent() {
   const [onChainTxHash, setOnChainTxHash] = useState<string | null>(null);
 
   const runVerification = useCallback(
-    async (query: { certificateId?: number; certificateHash?: string }) => {
+    async (query: {
+      certificateId?: number;
+      certificateHash?: string;
+    }): Promise<VerificationResult | null> => {
       setVerifying(true);
       setError(null);
       setOnChainTxHash(null);
       try {
         const res = await service.verifyCertificatePublic(query);
         setResult(res);
+        return res;
       } catch (err: unknown) {
         setResult(null);
         setError(decodeContractError(err));
+        return null;
       } finally {
         setVerifying(false);
       }
@@ -108,7 +117,12 @@ function VerifyContent() {
       JSON.parse(content);
       const computedHash = computeSha256Hex(content);
       setUploadedJsonPreview(content);
-      await runVerification({ certificateHash: computedHash });
+      const verification = await runVerification({
+        certificateHash: computedHash,
+      });
+      if (verification?.found) {
+        saveCertificateJsonToStorage(computedHash, content);
+      }
     } catch {
       setUploadedJsonPreview(null);
       setResult(null);

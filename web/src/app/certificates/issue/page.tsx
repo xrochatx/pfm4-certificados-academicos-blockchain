@@ -33,6 +33,7 @@ import {
   INPUT_CLASSNAME,
 } from "@/components/ui";
 import { IssuerBadge } from "@/components/IssuerBadge";
+import { saveCertificateJsonToStorage } from "@/lib/certificateStorage";
 
 interface BatchRow {
   uid: string;
@@ -184,6 +185,10 @@ export default function IssueCertificatePage() {
       });
 
       const fileName = `certificado-${certificateId ?? "nuevo"}-${previewPayload.hash.slice(2, 10)}.json`;
+      saveCertificateJsonToStorage(
+        previewPayload.hash,
+        previewPayload.jsonString,
+      );
       setSingleResult({
         txHash,
         artifact: {
@@ -302,6 +307,7 @@ export default function IssueCertificatePage() {
 
       const artifacts: IssuedArtifact[] = preparedArtifacts.map((art, idx) => {
         const id = certificateIds[idx] ?? null;
+        saveCertificateJsonToStorage(art.hash, art.jsonString);
         return {
           certificateId: id,
           hash: art.hash,
